@@ -1,0 +1,32 @@
+{
+  "name": "language-academy-rag-assistant",
+  "version": "1.0.0",
+  "description": "Intelligent Customer Service Assistant with RAG, n8n Automation, and Visual Web Interface for Language Academy",
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "star": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "keywords": [
+    "rag",
+    "openai",
+    "n8n",
+    "automation",
+    "customer-service",
+    "langchain",
+    "vector-search",
+    "caching"
+  ],
+  "author": "Riwi Automation Engineer",
+  "license": "MIT",
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "openai": "^4.56.0"
+  }
+}

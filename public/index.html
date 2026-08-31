@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RAG Assistant &bull; Riwi Global Language Academy</title>
+  <meta name="description" content="AI Customer Service RAG System for Riwi Global Language Academy. Schedules, pricing, certifications, and levels.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css?v=6.0">
+</head>
+<body>
+  <!-- Background Glow Orbs -->
+  <div class="glow-orb orb-1"></div>
+  <div class="glow-orb orb-2"></div>
+
+  <div class="app-layout">
+    <!-- Header -->
+    <header class="main-header">
+      <div class="header-brand">
+        <div class="logo-icon">
+          <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <div class="brand-text">
+          <h1 id="brandTitle">Riwi Global <span>Languages</span></h1>
+          <p id="brandSubtitle" class="brand-subtitle">RAG Virtual Assistant + Google AI Studio (Gemini)</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <!-- Translator Button -->
+        <button id="langToggleBtn" class="btn-lang-toggle" title="Switch Language / Cambiar Idioma">
+          <i class="fa-solid fa-language"></i>
+          <span id="langText">Español</span>
+        </button>
+        <span class="status-badge live-badge">
+          <span class="pulse-dot"></span> <span id="ragStatusText">RAG Active</span>
+        </span>
+        <button id="metricsToggleBtn" class="btn-metrics" title="Performance Metrics">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span id="metricsBtnLabel">Metrics</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-container">
+      
+      <!-- STEP 1: Initial Inquiry Section (Visible at start) -->
+      <section id="inquirySection" class="portal-card form-section">
+        <div class="card-header">
+          <div class="header-icon">
+            <i class="fa-solid fa-comment-dots"></i>
+          </div>
+          <div>
+            <h2 id="inquiryTitle">Inquiry Reception</h2>
+            <p id="inquirySubtitle">Ask about schedules, COP pricing, learning modes, CEFR levels, and certifications.</p>
+          </div>
+        </div>
+
+        <!-- Quick Prompts Chips -->
+        <div class="quick-prompts-container">
+          <span id="quickLabel" class="quick-label"><i class="fa-solid fa-bolt"></i> Popular queries:</span>
+          <div class="chips-grid">
+            <button class="chip" data-query-es="¿Cuáles son los horarios de clases los fines de semana y sábados?" data-query-en="What are your weekend and Saturday class schedules?">
+              <span class="chip-text">Weekend Schedules</span>
+            </button>
+            <button class="chip" data-query-es="¿Cuánto cuesta el curso de inglés virtual en pesos colombianos y qué descuentos tienen?" data-query-en="How much are virtual English courses in COP and what discounts are available?">
+              <span class="chip-text">COP Prices & Discounts</span>
+            </button>
+            <button class="chip" data-query-es="¿Tienen preparación para el examen IELTS o TOEFL y qué incluye?" data-query-en="Do you offer IELTS or TOEFL preparation and what is included?">
+              <span class="chip-text">TOEFL / IELTS Certifications</span>
+            </button>
+            <button class="chip" data-query-es="¿Dónde quedan sus sedes físicas en Medellín y Bogotá?" data-query-en="Where are your campuses located in Medellín and Bogotá?">
+              <span class="chip-text">Campuses & Modes</span>
+            </button>
+            <button class="chip chip-warning" data-query-es="¿Tienen cursos de programación en Python o desarrollo web?" data-query-en="Do you offer Python programming or web development courses?">
+              <span class="chip-text">Test Human Escalation</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Inquiry Form -->
+        <form id="inquiryForm" class="inquiry-form">
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="studentName" id="nameLabel"><i class="fa-regular fa-user"></i> Your Name <span class="required">*</span></label>
+              <input type="text" id="studentName" placeholder="E.g., Camilo Martínez" autocomplete="name" required>
+            </div>
+            <div class="form-group flex-1">
+              <label for="topicFilter" id="topicLabel"><i class="fa-solid fa-tag"></i> Topic of Interest</label>
+              <select id="topicFilter">
+                <option value="todos" id="optAll">Any topic / General</option>
+                <option value="horarios" id="optHorarios">Schedules & Duration</option>
+                <option value="precios" id="optPrecios">Prices, Discounts & Payments</option>
+                <option value="niveles" id="optNiveles">CEFR Levels (A1 to C2)</option>
+                <option value="certificaciones" id="optCert">IELTS / TOEFL / Cambridge</option>
+                <option value="modalidades" id="optMod">On-Campus & Online Modes</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="queryInput" id="queryLabel"><i class="fa-solid fa-pen-to-square"></i> Your Inquiry or Question <span class="required">*</span></label>
+            <textarea id="queryInput" rows="3" placeholder="Type your question here, e.g., What are your weekend schedules and COP prices?" required></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" id="clearBtn" class="btn-secondary">
+              <i class="fa-solid fa-eraser"></i> <span id="clearBtnText">Clear</span>
+            </button>
+            <button type="submit" id="submitBtn" class="btn-primary">
+              <span class="btn-text"><i class="fa-solid fa-paper-plane"></i> <span id="submitBtnText">Submit Query & Start Chat</span></span>
+              <span class="btn-loader hidden"><i class="fa-solid fa-circle-notch fa-spin"></i> <span id="loaderText">Querying RAG...</span></span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- STEP 2: Interactive Conversational Chat View (Hidden initially, shown after first query) -->
+      <section id="chatSection" class="portal-card response-section hidden">
+        <div class="card-header" style="justify-content: space-between;">
+          <div style="display: flex; align-items: center; gap: 14px;">
+            <div class="header-icon icon-ai">
+              <img src="sofia.png" alt="Sofía" class="avatar-sofia-img">
+            </div>
+            <div>
+              <h2 id="chatHeaderTitle">Live Chat with Sofía</h2>
+              <p id="chatHeaderSubtitle">Virtual Advisor &bull; Riwi Global Language Academy</p>
+            </div>
+          </div>
+          <button id="newChatBtn" class="btn-new-chat" title="Start a fresh chat conversation">
+            <i class="fa-solid fa-rotate-left"></i> <span id="newChatBtnText">New Chat</span>
+          </button>
+        </div>
+
+        <!-- Chat Stream -->
+        <div id="chatStream" class="chat-stream"></div>
+
+        <!-- In-Chat Input Form -->
+        <form id="chatFollowupForm" class="chat-input-bar">
+          <input type="text" id="chatFollowupInput" placeholder="Ask Sofía a follow-up question..." autocomplete="off">
+          <button type="submit" id="chatSendBtn" class="btn-primary btn-send">
+            <span class="btn-text"><i class="fa-solid fa-paper-plane"></i> <span id="sendBtnText">Send</span></span>
+            <span class="btn-loader hidden"><i class="fa-solid fa-circle-notch fa-spin"></i></span>
+          </button>
+        </form>
+      </section>
+    </main>
+
+    <!-- Metrics Drawer -->
+    <div id="drawerOverlay" class="drawer-overlay hidden"></div>
+    <aside id="metricsDrawer" class="metrics-drawer">
+      <div class="drawer-header">
+        <div>
+          <h3 id="drawerTitle">Performance & Usage Metrics</h3>
+          <p id="drawerSubtitle">Real-time system telemetry and token consumption</p>
+        </div>
+        <button id="closeDrawerBtn" class="close-drawer-btn" aria-label="Close Metrics Drawer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="drawer-body">
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-icon"><i class="fa-solid fa-comments"></i></div>
+            <div class="metric-info">
+              <span id="labelTotalQueries" class="metric-label">Total Queries</span>
+              <span id="metricTotalQueries" class="metric-value">0</span>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-icon icon-warning"><i class="fa-solid fa-headset"></i></div>
+            <div class="metric-info">
+              <span id="labelEscalationRate" class="metric-label">Escalation Rate</span>
+              <span id="metricEscalationRate" class="metric-value">0.0%</span>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-icon icon-success"><i class="fa-solid fa-dollar-sign"></i></div>
+            <div class="metric-info">
+              <span id="labelTotalCost" class="metric-label">Est. Cost (USD)</span>
+              <span id="metricTotalCost" class="metric-value">$0.0000</span>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-icon icon-purple"><i class="fa-solid fa-bolt"></i></div>
+            <div class="metric-info">
+              <span id="labelCacheHits" class="metric-label">Cache Hits</span>
+              <span id="metricCacheHits" class="metric-value">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="metrics-section-title" id="titleTokenUsage">Token Consumption & Cache</div>
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-icon"><i class="fa-solid fa-coins"></i></div>
+            <div class="metric-info">
+              <span id="labelTotalTokens" class="metric-label">Total Tokens</span>
+              <span id="metricTotalTokens" class="metric-value">0</span>
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon icon-success"><i class="fa-solid fa-piggy-bank"></i></div>
+            <div class="metric-info">
+              <span id="labelSavedTokens" class="metric-label">Saved Tokens (Cache)</span>
+              <span id="metricSavedTokens" class="metric-value">0</span>
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon icon-purple"><i class="fa-solid fa-percent"></i></div>
+            <div class="metric-info">
+              <span id="labelHitRate" class="metric-label">Cache Hit Rate</span>
+              <span id="metricHitRate" class="metric-value">0.0%</span>
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon"><i class="fa-solid fa-gauge-high"></i></div>
+            <div class="metric-info">
+              <span id="labelAvgLatency" class="metric-label">Avg. Latency</span>
+              <span id="metricAvgLatency" class="metric-value">0 ms</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="js/app.js?v=6.0"></script>
+</body>
+</html>

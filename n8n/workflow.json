@@ -1,0 +1,263 @@
+{
+  "name": "Riwi Language Academy - Customer Service RAG & Escalation Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "academy-query",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "1e784a92-23f0-466d-8e43-85f02c6381ab",
+      "name": "Webhook Customer Query",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        180,
+        300
+      ],
+      "webhookId": "academy-query-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract query, sender and channel from incoming webhook body\nconst body = $input.first().json.body || $input.first().json;\n\nconst query = body.query || body.message || body.text || '¿Cuáles son los horarios de clase?';\nconst sender = body.sender || body.user_id || body.from || 'Estudiante_Interesado';\nconst channel = body.channel || body.source || 'telegram_or_web';\n\nreturn {\n  json: {\n    query,\n    sender,\n    channel,\n    received_at: new Date().toISOString()\n  }\n};"
+      },
+      "id": "2b893c41-94e1-45a2-9d32-72c19a8470bc",
+      "name": "Sanitize & Prepare Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://app:3000/api/webhook/query",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"query\": \"{{ $json.query }}\",\n  \"sender\": \"{{ $json.sender }}\",\n  \"channel\": \"{{ $json.channel }}\"\n}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "3c904d52-85f2-46b3-ae43-83d20b9581cd",
+      "name": "Call RAG & AI Backend",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        620,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c92e1045-8123-4df4-8971-54b9d0e82811",
+              "leftValue": "={{ $json.escalate_to_human }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "4d015e63-9603-47c4-bf54-94e31ca692de",
+      "name": "Check If Needs Escalation",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        860,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepare ticket for human support\nconst data = $input.first().json;\nconst ticketId = 'TICK-' + Date.now().toString(36).toUpperCase();\n\nreturn {\n  json: {\n    ticketId,\n    status: 'ESCALATED_TO_HUMAN',\n    priority: 'HIGH',\n    user_query: data.query || $('Sanitize & Prepare Payload').first().json.query,\n    escalation_reason: data.escalation_reason || 'Consulta fuera de catálogo / sin respuesta en RAG',\n    sender: data.sender || 'Usuario',\n    channel: data.channel || 'web',\n    user_message: data.answer,\n    assigned_team: 'Asesores de Admisiones Riwi',\n    timestamp: new Date().toISOString()\n  }\n};"
+      },
+      "id": "5e126f74-0714-48d5-c065-05f42db703ef",
+      "name": "Log & Format Escalation Ticket",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://app:3000/api/webhook/escalate",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"ticketId\": \"{{ $json.ticketId }}\",\n  \"query\": \"{{ $json.user_query }}\",\n  \"reason\": \"{{ $json.escalation_reason }}\",\n  \"sender\": \"{{ $json.sender }}\",\n  \"channel\": \"{{ $json.channel }}\"\n}",
+        "options": {}
+      },
+      "id": "6f237a85-1825-49e6-d176-16a53ec814f0",
+      "name": "Notify Human Support System",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": true,\n  \"status\": \"escalated\",\n  \"message\": \"{{ $('Log & Format Escalation Ticket').first().json.user_message }}\",\n  \"ticket_id\": \"{{ $('Log & Format Escalation Ticket').first().json.ticketId }}\",\n  \"escalation_reason\": \"{{ $('Log & Format Escalation Ticket').first().json.escalation_reason }}\",\n  \"channel\": \"{{ $('Log & Format Escalation Ticket').first().json.channel }}\"\n}",
+        "options": {}
+      },
+      "id": "7a348b96-2936-40f7-e287-27b64fd925a1",
+      "name": "Respond to Webhook (Escalation)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\n\nreturn {\n  json: {\n    success: true,\n    status: 'answered',\n    answer: data.answer,\n    topic: data.topic,\n    sources: data.sources || [],\n    cached: data.cached || false,\n    latencyMs: data.latencyMs || 0\n  }\n};"
+      },
+      "id": "8b459c07-3a47-4108-f398-38c750ea36b2",
+      "name": "Format Direct AI Answer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": true,\n  \"status\": \"answered\",\n  \"answer\": \"{{ $json.answer }}\",\n  \"topic\": \"{{ $json.topic }}\",\n  \"sources\": {{ JSON.stringify($json.sources) }},\n  \"cached\": {{ $json.cached }},\n  \"latencyMs\": {{ $json.latencyMs }}\n}",
+        "options": {}
+      },
+      "id": "9c560d18-4b58-4219-04a9-49d861fb47c3",
+      "name": "Respond to Webhook (Direct Answer)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1320,
+        420
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook Customer Query": {
+      "main": [
+        [
+          {
+            "node": "Sanitize & Prepare Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sanitize & Prepare Payload": {
+      "main": [
+        [
+          {
+            "node": "Call RAG & AI Backend",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call RAG & AI Backend": {
+      "main": [
+        [
+          {
+            "node": "Check If Needs Escalation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check If Needs Escalation": {
+      "main": [
+        [
+          {
+            "node": "Log & Format Escalation Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Direct AI Answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log & Format Escalation Ticket": {
+      "main": [
+        [
+          {
+            "node": "Notify Human Support System",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify Human Support System": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook (Escalation)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Direct AI Answer": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook (Direct Answer)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "6c449c25-a2f7-4dc4-b3ef-1e247e70498a",
+  "id": "riwi-rag-automation-workflow",
+  "tags": [
+    {
+      "name": "Customer Support",
+      "id": "tag_support"
+    },
+    {
+      "name": "RAG AI",
+      "id": "tag_rag"
+    }
+  ]
+}
